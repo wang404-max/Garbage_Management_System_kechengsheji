@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>反馈管理 - 管理员</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .feedback-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        .feedback-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .feedback-header h4 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        .badge-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .feedback-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .feedback-meta {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .feedback-reply {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 3px solid #28a745;
+        }
+        .feedback-reply strong {
+            color: #155724;
+        }
+        .feedback-reply .reply-time {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        .modal-header h3 {
+            margin: 0;
+        }
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+        .close:hover {
+            opacity: 1;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            padding: 0 30px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            text-align: right;
+        }
+        .feedback-content-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #333;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>💬 用户反馈管理</h1>
+        </div>
+
+        <div class="section-card">
+            <h2>反馈列表</h2>
+            <div class="filter-buttons">
+                <button class="btn btn-primary" onclick="loadFeedbacks('')">全部</button>
+                <button class="btn btn-secondary" onclick="loadFeedbacks('待处理')">待处理</button>
+                <button class="btn btn-secondary" onclick="loadFeedbacks('处理中')">处理中</button>
+                <button class="btn btn-secondary" onclick="loadFeedbacks('已完成')">已完成</button>
+                <button class="btn btn-secondary" onclick="loadFeedbacks('已关闭')">已关闭</button>
+            </div>
+            <div id="feedbackList"></div>
+        </div>
+    </div>
+
+    <!-- 回复反馈模态框 -->
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>回复反馈</h3>
+                <span class="close" onclick="closeModal('replyModal')">&times;</span>
+            </div>
+            <form id="replyForm">
+                <input type="hidden" id="replyFeedbackId">
+                <div class="form-group">
+                    <label>反馈内容</label>
+                    <div id="feedbackContent" class="feedback-content-display"></div>
+                </div>
+                <div class="form-group">
+                    <label>回复内容</label>
+                    <textarea id="replyContent" class="form-control" rows="5" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="replyStatus" class="form-control">
+                        <option value="处理中">处理中</option>
+                        <option value="已完成">已完成</option>
+                        <option value="已关闭">已关闭</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">提交回复</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        // 加载反馈列表
+        let currentFilterStatus = '';
+        function loadFeedbacks(status) {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(function() { loadFeedbacks(status); }, 100);
+                return;
+            }
+            
+            currentFilterStatus = status || '';
+            
+            // 更新按钮状态
+            const filterButtons = document.querySelectorAll('.filter-buttons .btn');
+            filterButtons.forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            });
+            
+            if (status === '') {
+                filterButtons[0].classList.remove('btn-secondary');
+                filterButtons[0].classList.add('btn-primary');
+            } else {
+                filterButtons.forEach((btn, index) => {
+                    if (btn.textContent.trim() === status) {
+                        btn.classList.remove('btn-secondary');
+                        btn.classList.add('btn-primary');
+                    }
+                });
+            }
+            
+            const url = status ? `/api/feedback/status/${encodeURIComponent(status)}` : '/api/feedback/all';
+            ajaxRequest(url, 'GET', null, function(response) {
+                if (response.success) {
+                    const feedbackList = document.getElementById('feedbackList');
+                    feedbackList.innerHTML = '';
+
+                    if (response.data.length === 0) {
+                        feedbackList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">暂无反馈记录</p>';
+                        return;
+                    }
+
+                    response.data.forEach(feedback => {
+                        const card = document.createElement('div');
+                        card.className = 'feedback-card';
+                        
+                        let statusBadge = '';
+                        switch(feedback.status) {
+                            case '待处理':
+                                statusBadge = '<span class="badge badge-warning">待处理</span>';
+                                break;
+                            case '处理中':
+                                statusBadge = '<span class="badge badge-info">处理中</span>';
+                                break;
+                            case '已完成':
+                                statusBadge = '<span class="badge badge-success">已完成</span>';
+                                break;
+                            case '已关闭':
+                                statusBadge = '<span class="badge badge-secondary">已关闭</span>';
+                                break;
+                            default:
+                                statusBadge = '<span class="badge badge-secondary">' + (feedback.status || '未知') + '</span>';
+                        }
+
+                        card.innerHTML = `
+                            <div class="feedback-header">
+                                <div>
+                                    <h4>${feedback.title || '无标题'}</h4>
+                                    ${statusBadge}
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <select class="form-control" onchange="updateFeedbackStatus(${feedback.feedback_id}, this.value)" style="width: 120px; padding: 5px 10px; font-size: 12px; border: 2px solid #e0e0e0;">
+                                        <option value="待处理" ${feedback.status === '待处理' ? 'selected' : ''}>待处理</option>
+                                        <option value="处理中" ${feedback.status === '处理中' ? 'selected' : ''}>处理中</option>
+                                        <option value="已完成" ${feedback.status === '已完成' ? 'selected' : ''}>已完成</option>
+                                        <option value="已关闭" ${feedback.status === '已关闭' ? 'selected' : ''}>已关闭</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="feedback-content">
+                                <p><strong>用户名：</strong>${feedback.username || '未知用户'}</p>
+                                <p><strong>内容：</strong>${feedback.content}</p>
+                            </div>
+                            <div class="feedback-meta">
+                                提交时间：${typeof formatDate !== 'undefined' ? formatDate(feedback.create_time) : feedback.create_time}
+                            </div>
+                            ${feedback.reply_content ? `
+                                <div class="feedback-reply">
+                                    <strong>回复：</strong>${feedback.reply_content}
+                                    <div class="reply-time">回复时间：${typeof formatDate !== 'undefined' ? formatDate(feedback.reply_time) : feedback.reply_time}</div>
+                                </div>
+                            ` : ''}
+                            ${!feedback.reply_content ? `
+                                <button class="btn btn-primary" onclick="openReplyModal(${feedback.feedback_id}, '${(feedback.content || '').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" style="margin-top: 10px;">回复</button>
+                            ` : ''}
+                        `;
+                        feedbackList.appendChild(card);
+                    });
+                }
+            });
+        }
+
+        // 打开回复模态框
+        function openReplyModal(feedbackId, content) {
+            document.getElementById('replyFeedbackId').value = feedbackId;
+            document.getElementById('feedbackContent').textContent = content;
+            document.getElementById('replyContent').value = '';
+            if (typeof openModal !== 'undefined') {
+                openModal('replyModal');
+            }
+        }
+
+        // 更新反馈状态
+        function updateFeedbackStatus(feedbackId, status) {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('AJAX功能未加载，请刷新页面重试');
+                return;
+            }
+            
+            ajaxRequest('/api/feedback/updateStatus', 'POST', {
+                feedback_id: feedbackId,
+                status: status
+            }, function(response) {
+                if (response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('状态更新成功！', 'success');
+                    }
+                    // 重新加载当前状态的反馈列表
+                    const filterButtons = document.querySelectorAll('.filter-buttons .btn');
+                    let currentStatus = '';
+                    filterButtons.forEach(btn => {
+                        if (btn.classList.contains('btn-primary')) {
+                            const btnText = btn.textContent.trim();
+                            if (btnText === '全部') {
+                                currentStatus = '';
+                            } else {
+                                currentStatus = btnText;
+                            }
+                        }
+                    });
+                    loadFeedbacks(currentStatus);
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '状态更新失败', 'error');
+                    }
+                    // 重新加载列表恢复原状态
+                    const filterButtons = document.querySelectorAll('.filter-buttons .btn');
+                    let currentStatus = '';
+                    filterButtons.forEach(btn => {
+                        if (btn.classList.contains('btn-primary')) {
+                            const btnText = btn.textContent.trim();
+                            if (btnText === '全部') {
+                                currentStatus = '';
+                            } else {
+                                currentStatus = btnText;
+                            }
+                        }
+                    });
+                    loadFeedbacks(currentStatus);
+                }
+            });
+        }
+
+        // 提交回复
+        function initReplyForm() {
+            const form = document.getElementById('replyForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (typeof ajaxRequest === 'undefined') {
+                        alert('AJAX功能未加载，请刷新页面重试');
+                        return;
+                    }
+                    ajaxRequest('/api/feedback/reply', 'POST', {
+                        feedback_id: parseInt(document.getElementById('replyFeedbackId').value),
+                        reply_content: document.getElementById('replyContent').value,
+                        status: document.getElementById('replyStatus').value
+                    }, function(response) {
+                        if (response.success) {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert('回复成功！', 'success');
+                            }
+                            if (typeof closeModal !== 'undefined') {
+                                closeModal('replyModal');
+                            }
+                            loadFeedbacks('');
+                        } else {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert(response.message || '回复失败', 'error');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            initReplyForm();
+            loadFeedbacks('');
+        }
+
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

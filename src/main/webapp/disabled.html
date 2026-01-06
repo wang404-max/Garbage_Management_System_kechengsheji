@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账户已被禁用 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .disabled-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .disabled-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            padding: 50px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .disabled-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .disabled-card h1 {
+            color: #dc3545;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+        .disabled-card p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #667eea;
+        }
+        .contact-info h3 {
+            color: #667eea;
+            margin: 0 0 15px 0;
+            font-size: 20px;
+        }
+        .contact-info p {
+            margin: 5px 0;
+            color: #333;
+        }
+        .email-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .email-link:hover {
+            text-decoration: underline;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .back-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="disabled-container">
+        <div class="disabled-card">
+            <div class="disabled-icon">🚫</div>
+            <h1>账户已被禁用</h1>
+            <p>抱歉，您的账户已被管理员禁用，暂时无法使用系统功能。</p>
+            <p>如果您对此有疑问，请联系系统管理员。</p>
+            
+            <div class="contact-info">
+                <h3>📧 联系方式</h3>
+                <p>管理员邮箱：</p>
+                <p><a href="mailto:1620906163@qq.com" class="email-link">1620906163@qq.com</a></p>
+                <p style="margin-top: 15px; font-size: 14px; color: #999;">请通过邮箱联系管理员申请解禁账户</p>
+            </div>
+            
+            <a href="/login.html" class="back-link">返回登录页面</a>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 修复返回链接
+        document.addEventListener('DOMContentLoaded', function() {
+            const contextPath = getContextPath();
+            const backLink = document.querySelector('.back-link');
+            if (backLink) {
+                backLink.href = contextPath + '/login.html';
+            }
+        });
+    </script>
+</body>
+</html>

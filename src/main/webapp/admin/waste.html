@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>垃圾管理 - 管理员</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table tbody tr:hover {
+            background: #f8f9ff;
+        }
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .waste-name-with-image {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .waste-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        .modal-header h3 {
+            margin: 0;
+        }
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+        .close:hover {
+            opacity: 1;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            padding: 0 30px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            text-align: right;
+        }
+        .modal form .btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🗑️ 垃圾信息管理</h1>
+        </div>
+
+        <div class="section-card">
+            <h2>
+                <span>分类管理</span>
+                <button class="btn btn-primary" onclick="openModal('addCategoryModal')">+ 添加分类</button>
+            </h2>
+            <div id="categoryList"></div>
+        </div>
+
+        <div class="section-card">
+            <h2>
+                <span>垃圾信息管理</span>
+                <button class="btn btn-primary" onclick="openModal('addWasteModal')">+ 添加垃圾信息</button>
+            </h2>
+            <div id="wasteList"></div>
+        </div>
+    </div>
+
+    <!-- 添加分类模态框 -->
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加分类</h3>
+                <span class="close" onclick="closeModal('addCategoryModal')">&times;</span>
+            </div>
+            <form id="addCategoryForm">
+                <div class="form-group">
+                    <label>分类名称</label>
+                    <input type="text" id="categoryName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>分类描述</label>
+                    <textarea id="categoryDesc" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑分类模态框 -->
+    <div id="editCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑分类</h3>
+                <span class="close" onclick="closeModal('editCategoryModal')">&times;</span>
+            </div>
+            <form id="editCategoryForm">
+                <input type="hidden" id="editCategoryId">
+                <div class="form-group">
+                    <label>分类名称</label>
+                    <input type="text" id="editCategoryName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>分类描述</label>
+                    <textarea id="editCategoryDesc" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">更新</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加垃圾信息模态框 -->
+    <div id="addWasteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加垃圾信息</h3>
+                <span class="close" onclick="closeModal('addWasteModal')">&times;</span>
+            </div>
+            <form id="addWasteForm">
+                <div class="form-group">
+                    <label>垃圾名称</label>
+                    <input type="text" id="wasteName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>所属分类</label>
+                    <select id="wasteCategory" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>投放指导</label>
+                    <textarea id="wasteGuide" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>图片（自动根据分类匹配）</label>
+                    <input type="text" id="wasteImage" class="form-control" style="display: none;">
+                    <p style="color: #666; font-size: 14px; margin-top: 5px;">系统将根据所选分类自动匹配默认图片：可回收物-废纸、有害垃圾-电池、厨余垃圾-香蕉皮、其他垃圾-玻璃</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑垃圾信息模态框 -->
+    <div id="editWasteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑垃圾信息</h3>
+                <span class="close" onclick="closeModal('editWasteModal')">&times;</span>
+            </div>
+            <form id="editWasteForm">
+                <input type="hidden" id="editWasteId">
+                <div class="form-group">
+                    <label>垃圾名称</label>
+                    <input type="text" id="editWasteName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>所属分类</label>
+                    <select id="editWasteCategory" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>投放指导</label>
+                    <textarea id="editWasteGuide" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>图片（自动根据分类匹配）</label>
+                    <input type="text" id="editWasteImage" class="form-control" style="display: none;">
+                    <p style="color: #666; font-size: 14px; margin-top: 5px;">系统将根据所选分类自动匹配默认图片：可回收物-废纸、有害垃圾-电池、厨余垃圾-香蕉皮、其他垃圾-玻璃</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">更新</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+        
+        let categories = [];
+        let wastes = [];
+
+        // 加载分类列表
+        function loadCategories() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadCategories, 100);
+                return;
+            }
+            
+            ajaxRequest('/api/waste/categories', 'GET', null, function(response) {
+                if (response.success) {
+                    categories = response.data;
+                    const categoryList = document.getElementById('categoryList');
+                    categoryList.innerHTML = '';
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>分类名称</th>
+                                <th>描述</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoryTableBody"></tbody>
+                    `;
+
+                    const tbody = table.querySelector('#categoryTableBody');
+                    categories.forEach(category => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${category.category_id}</td>
+                            <td>${category.category_name}</td>
+                            <td>${category.description || '-'}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editCategory(${category.category_id})" style="padding: 6px 12px; font-size: 12px; margin-right: 5px;">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteCategory(${category.category_id})">删除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    categoryList.appendChild(table);
+                    updateCategorySelects();
+                }
+            });
+        }
+
+        // 更新分类下拉框
+        function updateCategorySelects() {
+            const selects = ['wasteCategory', 'editWasteCategory'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    select.innerHTML = '<option value="">请选择分类</option>';
+                    categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category.category_id;
+                        option.textContent = category.category_name;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        // 加载垃圾信息列表
+        function loadWastes() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadWastes, 100);
+                return;
+            }
+            
+            ajaxRequest('/api/waste/info', 'GET', null, function(response) {
+                if (response.success) {
+                    wastes = response.data;
+                    const wasteList = document.getElementById('wasteList');
+                    wasteList.innerHTML = '';
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>垃圾名称</th>
+                                <th>所属分类</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wasteTableBody"></tbody>
+                    `;
+
+                    const tbody = table.querySelector('#wasteTableBody');
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    wastes.forEach(waste => {
+                        const tr = document.createElement('tr');
+                        const imageUrl = waste.image_url ? (waste.image_url.startsWith('http') ? waste.image_url : contextPath + waste.image_url) : '';
+                        const imageHtml = imageUrl ? `<img src="${imageUrl}" alt="${waste.waste_name}" class="waste-image" onerror="this.style.display='none'">` : '';
+                        tr.innerHTML = `
+                            <td>${waste.waste_id}</td>
+                            <td>
+                                <div class="waste-name-with-image">
+                                    <span>${waste.waste_name}</span>
+                                    ${imageHtml}
+                                </div>
+                            </td>
+                            <td>${waste.category ? waste.category.category_name : '-'}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editWaste(${waste.waste_id})" style="padding: 6px 12px; font-size: 12px; margin-right: 5px;">编辑</button>
+                                <button class="btn btn-danger" onclick="deleteWaste(${waste.waste_id})">删除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    wasteList.appendChild(table);
+                }
+            });
+        }
+
+        // 添加分类
+        function initAddCategoryForm() {
+            const form = document.getElementById('addCategoryForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (typeof ajaxRequest === 'undefined') {
+                        alert('AJAX功能未加载，请刷新页面重试');
+                        return;
+                    }
+                    ajaxRequest('/api/waste/category/add', 'POST', {
+                        category_name: document.getElementById('categoryName').value,
+                        description: document.getElementById('categoryDesc').value
+                    }, function(response) {
+                        if (response.success) {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert('添加成功！', 'success');
+                            }
+                            if (typeof closeModal !== 'undefined') {
+                                closeModal('addCategoryModal');
+                            }
+                            form.reset();
+                            loadCategories();
+                        } else {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert(response.message || '添加失败', 'error');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // 编辑分类
+        function editCategory(categoryId) {
+            const category = categories.find(c => c.category_id === categoryId);
+            if (category) {
+                document.getElementById('editCategoryId').value = category.category_id;
+                document.getElementById('editCategoryName').value = category.category_name;
+                document.getElementById('editCategoryDesc').value = category.description || '';
+                if (typeof openModal !== 'undefined') {
+                    openModal('editCategoryModal');
+                }
+            }
+        }
+
+        function initEditCategoryForm() {
+            const form = document.getElementById('editCategoryForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (typeof ajaxRequest === 'undefined') {
+                        alert('AJAX功能未加载，请刷新页面重试');
+                        return;
+                    }
+                    ajaxRequest('/api/waste/category/update', 'POST', {
+                        category_id: parseInt(document.getElementById('editCategoryId').value),
+                        category_name: document.getElementById('editCategoryName').value,
+                        description: document.getElementById('editCategoryDesc').value
+                    }, function(response) {
+                        if (response.success) {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert('更新成功！', 'success');
+                            }
+                            if (typeof closeModal !== 'undefined') {
+                                closeModal('editCategoryModal');
+                            }
+                            loadCategories();
+                        } else {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert(response.message || '更新失败', 'error');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // 删除分类
+        function deleteCategory(categoryId) {
+            if (confirm('确定要删除这个分类吗？')) {
+                if (typeof ajaxRequest === 'undefined') {
+                    alert('AJAX功能未加载，请刷新页面重试');
+                    return;
+                }
+                ajaxRequest('/api/waste/category/' + categoryId, 'DELETE', null, function(response) {
+                    if (response.success) {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert('删除成功！', 'success');
+                        }
+                        loadCategories();
+                    } else {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert(response.message || '删除失败', 'error');
+                        }
+                    }
+                });
+            }
+        }
+
+        // 添加垃圾信息
+        function initAddWasteForm() {
+            const form = document.getElementById('addWasteForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (typeof ajaxRequest === 'undefined') {
+                        alert('AJAX功能未加载，请刷新页面重试');
+                        return;
+                    }
+                    // 图片URL将根据分类在后端自动匹配，前端不需要传递
+                    const imageUrl = null;
+                    ajaxRequest('/api/waste/info/add', 'POST', {
+                        waste_name: document.getElementById('wasteName').value,
+                        category_id: parseInt(document.getElementById('wasteCategory').value),
+                        disposal_guide: document.getElementById('wasteGuide').value,
+                        image_url: imageUrl
+                    }, function(response) {
+                        if (response.success) {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert('添加成功！', 'success');
+                            }
+                            if (typeof closeModal !== 'undefined') {
+                                closeModal('addWasteModal');
+                            }
+                            form.reset();
+                            loadWastes();
+                        } else {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert(response.message || '添加失败', 'error');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // 编辑垃圾信息
+        function editWaste(wasteId) {
+            const waste = wastes.find(w => w.waste_id === wasteId);
+            if (waste) {
+                document.getElementById('editWasteId').value = waste.waste_id;
+                document.getElementById('editWasteName').value = waste.waste_name;
+                document.getElementById('editWasteCategory').value = waste.category_id;
+                document.getElementById('editWasteGuide').value = waste.disposal_guide || '';
+                // 图片会根据分类自动匹配，不需要设置
+                updateCategorySelects();
+                setTimeout(() => {
+                    document.getElementById('editWasteCategory').value = waste.category_id;
+                }, 100);
+                if (typeof openModal !== 'undefined') {
+                    openModal('editWasteModal');
+                }
+            }
+        }
+
+        function initEditWasteForm() {
+            const form = document.getElementById('editWasteForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (typeof ajaxRequest === 'undefined') {
+                        alert('AJAX功能未加载，请刷新页面重试');
+                        return;
+                    }
+                    // 图片URL将根据分类在后端自动匹配，前端不需要传递
+                    const editImageUrl = null;
+                    ajaxRequest('/api/waste/info/update', 'POST', {
+                        waste_id: parseInt(document.getElementById('editWasteId').value),
+                        waste_name: document.getElementById('editWasteName').value,
+                        category_id: parseInt(document.getElementById('editWasteCategory').value),
+                        disposal_guide: document.getElementById('editWasteGuide').value,
+                        image_url: editImageUrl
+                    }, function(response) {
+                        if (response.success) {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert('更新成功！', 'success');
+                            }
+                            if (typeof closeModal !== 'undefined') {
+                                closeModal('editWasteModal');
+                            }
+                            loadWastes();
+                        } else {
+                            if (typeof showAlert !== 'undefined') {
+                                showAlert(response.message || '更新失败', 'error');
+                            }
+                        }
+                    });
+                });
+            }
+        }
+
+        // 删除垃圾信息
+        function deleteWaste(wasteId) {
+            if (confirm('确定要删除这个垃圾信息吗？')) {
+                if (typeof ajaxRequest === 'undefined') {
+                    alert('AJAX功能未加载，请刷新页面重试');
+                    return;
+                }
+                ajaxRequest('/api/waste/info/' + wasteId, 'DELETE', null, function(response) {
+                    if (response.success) {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert('删除成功！', 'success');
+                        }
+                        loadWastes();
+                    } else {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert(response.message || '删除失败', 'error');
+                        }
+                    }
+                });
+            }
+        }
+
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            initAddCategoryForm();
+            initEditCategoryForm();
+            initAddWasteForm();
+            initEditWasteForm();
+            loadCategories();
+            loadWastes();
+        }
+
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 管理员</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table tbody tr:hover {
+            background: #f8f9ff;
+        }
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+        .badge-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .form-control {
+            padding: 6px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        .modal-header h3 {
+            margin: 0;
+        }
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0.9;
+        }
+        .close:hover {
+            opacity: 1;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            padding: 0 30px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #e0e0e0;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>👥 用户管理</h1>
+        </div>
+
+        <div class="section-card">
+            <h2>用户列表</h2>
+            <div id="userList"></div>
+        </div>
+    </div>
+
+    <!-- 重置密码确认模态框 -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>重置密码</h3>
+                <span class="close" onclick="closeModal('resetPasswordModal')">&times;</span>
+            </div>
+            <div style="padding: 30px;">
+                <input type="hidden" id="resetUserId">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="resetUsername" class="form-control" readonly>
+                </div>
+                <div class="form-group" style="padding: 15px; background: #fff3cd; border-radius: 5px; margin-bottom: 20px;">
+                    <strong style="color: #856404;">⚠️ 注意：</strong>
+                    <p style="color: #856404; margin: 10px 0 0 0;">密码将重置为 <strong>123456</strong>，这是系统默认密码，用户可以在登录后自行修改。</p>
+                </div>
+                <div class="modal-footer" style="text-align: right; border-top: 1px solid #e0e0e0; padding-top: 20px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeModal('resetPasswordModal')" style="background: #6c757d; color: white; margin-right: 10px;">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmResetPassword()">确认重置为123456</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        // 加载用户列表
+        function loadUsers() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadUsers, 100);
+                return;
+            }
+            
+            ajaxRequest('/api/admin/user/list', 'GET', null, function(response) {
+                if (response.success) {
+                    const userList = document.getElementById('userList');
+                    userList.innerHTML = '';
+
+                    if (response.data.length === 0) {
+                        userList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">暂无用户</p>';
+                        return;
+                    }
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户名</th>
+                                <th>角色</th>
+                                <th>状态</th>
+                                <th>注册时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody"></tbody>
+                    `;
+
+                    const tbody = table.querySelector('#userTableBody');
+                    response.data.forEach(user => {
+                        const tr = document.createElement('tr');
+                        
+                        const roleBadge = user.role === 'admin' ? 
+                            '<span class="badge badge-primary">管理员</span>' : 
+                            '<span class="badge badge-secondary">普通用户</span>';
+                        
+                        const statusBadge = user.status === 1 ? 
+                            '<span class="badge badge-success">启用</span>' : 
+                            '<span class="badge badge-danger">禁用</span>';
+
+                        tr.innerHTML = `
+                            <td>${user.id}</td>
+                            <td>${user.username}</td>
+                            <td>${roleBadge}</td>
+                            <td>${statusBadge}</td>
+                            <td>${typeof formatDate !== 'undefined' ? formatDate(user.create_time) : (user.create_time || '-')}</td>
+                            <td>
+                                <select class="form-control" onchange="updateRole(${user.id}, this.value)" style="width: 100px; display: inline-block; margin-right: 5px;">
+                                    <option value="user" ${user.role === 'user' ? 'selected' : ''}>普通用户</option>
+                                    <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>管理员</option>
+                                </select>
+                                <select class="form-control" onchange="updateStatus(${user.id}, this.value)" style="width: 80px; display: inline-block; margin-right: 5px;">
+                                    <option value="1" ${user.status === 1 ? 'selected' : ''}>启用</option>
+                                    <option value="0" ${user.status === 0 ? 'selected' : ''}>禁用</option>
+                                </select>
+                                <button class="btn btn-warning" onclick="resetPassword(${user.id}, '${user.username}')">重置密码</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    userList.appendChild(table);
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '加载用户列表失败', 'error');
+                    }
+                }
+            });
+        }
+
+        // 更新用户角色
+        function updateRole(userId, role) {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('AJAX功能未加载，请刷新页面重试');
+                return;
+            }
+            
+            ajaxRequest('/api/admin/user/update', 'POST', {
+                userId: userId,
+                role: role
+            }, function(response) {
+                if (response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('角色更新成功！', 'success');
+                    }
+                    loadUsers();
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '角色更新失败', 'error');
+                    }
+                    // 如果失败，重新加载列表恢复原值
+                    loadUsers();
+                }
+            });
+        }
+
+        // 更新用户状态
+        function updateStatus(userId, status) {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('AJAX功能未加载，请刷新页面重试');
+                return;
+            }
+            
+            const statusInt = parseInt(status);
+            if (statusInt === 0 && !confirm('确定要禁用该用户吗？禁用后用户将无法登录。')) {
+                // 取消操作，重新加载列表恢复原值
+                loadUsers();
+                return;
+            }
+            
+            ajaxRequest('/api/admin/user/update', 'POST', {
+                userId: userId,
+                status: statusInt
+            }, function(response) {
+                if (response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(statusInt === 0 ? '用户已禁用！' : '用户已启用！', 'success');
+                    }
+                    loadUsers();
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '状态更新失败', 'error');
+                    }
+                    // 如果失败，重新加载列表恢复原值
+                    loadUsers();
+                }
+            });
+        }
+
+        // 重置密码（显示确认对话框）
+        function resetPassword(userId, username) {
+            document.getElementById('resetUserId').value = userId;
+            document.getElementById('resetUsername').value = username;
+            if (typeof openModal !== 'undefined') {
+                openModal('resetPasswordModal');
+            } else {
+                // 如果openModal未定义，直接确认
+                if (confirm('确定要将用户"' + username + '"的密码重置为123456吗？')) {
+                    confirmResetPassword();
+                }
+            }
+        }
+
+        // 确认重置密码（固定重置为123456）
+        function confirmResetPassword() {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('AJAX功能未加载，请刷新页面重试');
+                return;
+            }
+            
+            const userId = parseInt(document.getElementById('resetUserId').value);
+            
+            if (!userId) {
+                if (typeof showAlert !== 'undefined') {
+                    showAlert('用户ID无效', 'error');
+                }
+                return;
+            }
+            
+            // 固定重置为123456，不允许管理员自定义密码
+            ajaxRequest('/api/admin/user/resetPassword', 'POST', {
+                userId: userId
+            }, function(response) {
+                if (response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '密码重置成功！新密码已重置为：123456', 'success');
+                    }
+                    if (typeof closeModal !== 'undefined') {
+                        closeModal('resetPasswordModal');
+                    }
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '密码重置失败', 'error');
+                    }
+                }
+            });
+        }
+
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            loadUsers();
+        }
+
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

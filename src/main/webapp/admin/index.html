@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员主页 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .welcome-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .welcome-section h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .welcome-section p {
+            font-size: 18px;
+            color: #666;
+            margin: 0;
+        }
+        .welcome-section #userInfo {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .feature-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            border-top-color: #764ba2;
+        }
+        .feature-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+            transition: transform 0.3s;
+        }
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .feature-card p {
+            color: #666;
+            margin: 0;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+        .stat-card h4 {
+            color: #666;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>管理员控制台</h1>
+            <p>欢迎，<span id="userInfo">管理员</span></p>
+        </div>
+
+        <div class="features">
+            <div class="feature-card" data-href="/admin/waste.html">
+                <div class="feature-icon">🗑️</div>
+                <h3>垃圾信息管理</h3>
+                <p>管理垃圾分类和信息，添加、编辑和删除垃圾信息</p>
+            </div>
+            <div class="feature-card" data-href="/admin/records.html">
+                <div class="feature-icon">📊</div>
+                <h3>投放记录管理</h3>
+                <p>查看和管理用户投放记录，更新处理状态</p>
+            </div>
+            <div class="feature-card" data-href="/admin/feedback.html">
+                <div class="feature-icon">💬</div>
+                <h3>反馈管理</h3>
+                <p>处理用户建议和反馈，回复用户问题</p>
+            </div>
+            <div class="feature-card" data-href="/admin/users.html">
+                <div class="feature-icon">👥</div>
+                <h3>用户管理</h3>
+                <p>管理用户账号，设置角色和状态</p>
+            </div>
+            <div class="feature-card" data-href="/admin/statistics.html">
+                <div class="feature-icon">📈</div>
+                <h3>数据统计</h3>
+                <p>查看系统数据分析，掌握系统运行情况</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+        
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            // 绑定功能卡片点击事件
+            const featureCards = document.querySelectorAll('.feature-card[data-href]');
+            featureCards.forEach(card => {
+                const href = card.getAttribute('data-href');
+                if (href) {
+                    card.style.cursor = 'pointer';
+                    card.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const fullPath = href.startsWith(contextPath) ? href : contextPath + href;
+                        window.location.href = fullPath;
+                    });
+                }
+            });
+        }
+        
+        // 加载用户信息
+        function loadUserInfo() {
+            if (typeof ajaxRequest !== 'undefined') {
+                ajaxRequest('/api/user/info', 'GET', null, function(response) {
+                    if (response && response.success && response.data) {
+                        const userInfoElement = document.getElementById('userInfo');
+                        if (userInfoElement) {
+                            userInfoElement.textContent = response.data.username || '管理员';
+                        }
+                    }
+                });
+            } else {
+                setTimeout(loadUserInfo, 100);
+            }
+        }
+        
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            loadUserInfo();
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+        
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

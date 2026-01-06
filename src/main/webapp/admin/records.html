@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投放记录管理 - 管理员</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table tbody tr:hover {
+            background: #f8f9ff;
+        }
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .waste-name-with-image {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .waste-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+        .badge-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .badge-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .form-control {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📊 投放记录管理</h1>
+        </div>
+
+        <div class="section-card">
+            <h2>所有投放记录</h2>
+            <div id="recordList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        // 加载所有投放记录
+        function loadRecords() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadRecords, 100);
+                return;
+            }
+            
+            ajaxRequest('/api/disposal/records/all', 'GET', null, function(response) {
+                if (response.success) {
+                    const recordList = document.getElementById('recordList');
+                    recordList.innerHTML = '';
+
+                    if (response.data.length === 0) {
+                        recordList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">暂无投放记录</p>';
+                        return;
+                    }
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>记录ID</th>
+                                <th>用户ID</th>
+                                <th>垃圾名称</th>
+                                <th>投放时间</th>
+                                <th>分类正确</th>
+                                <th>处理状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordTableBody"></tbody>
+                    `;
+
+                    const tbody = table.querySelector('#recordTableBody');
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    
+                    // 预先加载所有垃圾信息以便匹配图片
+                    ajaxRequest('/api/waste/info', 'GET', null, function(wasteResponse) {
+                        const wasteMap = {};
+                        if (wasteResponse.success && wasteResponse.data) {
+                            wasteResponse.data.forEach(waste => {
+                                wasteMap[waste.waste_name] = waste.image_url || '';
+                            });
+                        }
+                        
+                        response.data.forEach(record => {
+                            const tr = document.createElement('tr');
+                            const isCorrect = record.is_correct === 1;
+                            const correctBadge = isCorrect ? 
+                                '<span class="badge badge-success">正确</span>' : 
+                                '<span class="badge badge-danger">错误</span>';
+                            
+                            let statusBadge = '';
+                            switch(record.process_status) {
+                                case '待处理':
+                                    statusBadge = '<span class="badge badge-warning">待处理</span>';
+                                    break;
+                                case '运输中':
+                                    statusBadge = '<span class="badge badge-info">运输中</span>';
+                                    break;
+                                case '已处理':
+                                    statusBadge = '<span class="badge badge-success">已处理</span>';
+                                    break;
+                                case '已归档':
+                                    statusBadge = '<span class="badge badge-secondary">已归档</span>';
+                                    break;
+                                default:
+                                    statusBadge = '<span class="badge badge-secondary">' + record.process_status + '</span>';
+                            }
+
+                            const imageUrl = wasteMap[record.waste_name] ? 
+                                (wasteMap[record.waste_name].startsWith('http') ? wasteMap[record.waste_name] : contextPath + wasteMap[record.waste_name]) : '';
+                            const imageHtml = imageUrl ? `<img src="${imageUrl}" alt="${record.waste_name}" class="waste-image" onerror="this.style.display='none'">` : '';
+                            
+                            tr.innerHTML = `
+                                <td>${record.record_id}</td>
+                                <td>${record.user_id}</td>
+                                <td>
+                                    <div class="waste-name-with-image">
+                                        <span>${record.waste_name}</span>
+                                        ${imageHtml}
+                                    </div>
+                                </td>
+                                <td>${typeof formatDate !== 'undefined' ? formatDate(record.disposal_time) : record.disposal_time}</td>
+                                <td>${correctBadge}</td>
+                                <td>${statusBadge}</td>
+                                <td>
+                                    <select class="form-control" onchange="updateStatus(${record.record_id}, this.value)" style="width: 150px;">
+                                        <option value="待处理" ${record.process_status === '待处理' ? 'selected' : ''}>待处理</option>
+                                        <option value="运输中" ${record.process_status === '运输中' ? 'selected' : ''}>运输中</option>
+                                        <option value="已处理" ${record.process_status === '已处理' ? 'selected' : ''}>已处理</option>
+                                        <option value="已归档" ${record.process_status === '已归档' ? 'selected' : ''}>已归档</option>
+                                    </select>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                        
+                        recordList.appendChild(table);
+                    });
+                }
+            });
+        }
+
+        // 更新处理状态
+        function updateStatus(recordId, status) {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('AJAX功能未加载，请刷新页面重试');
+                return;
+            }
+            
+            ajaxRequest('/api/disposal/updateStatus', 'POST', {
+                record_id: recordId,
+                process_status: status
+            }, function(response) {
+                if (response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('更新成功！', 'success');
+                    }
+                    loadRecords();
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '更新失败', 'error');
+                    }
+                }
+            });
+        }
+
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            loadRecords();
+        }
+
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

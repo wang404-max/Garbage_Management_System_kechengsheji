@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .profile-section h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: #fff;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-control[readonly] {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+        .btn-submit {
+            padding: 12px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .info-box {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 25px;
+        }
+        .info-box p {
+            margin: 5px 0;
+            color: #555;
+        }
+        .info-box strong {
+            color: #667eea;
+            display: inline-block;
+            min-width: 100px;
+        }
+        .password-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .password-section h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .password-tips {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-size: 14px;
+        }
+        .password-tips ul {
+            margin: 10px 0 0 20px;
+            padding: 0;
+        }
+        .password-tips li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统</div>
+            <ul class="navbar-menu">
+                <li><a href="/home.html">首页</a></li>
+                <li><a href="/waste.html">垃圾信息</a></li>
+                <li><a href="/disposal.html">投放记录</a></li>
+                <li><a href="/feedback.html">我的建议</a></li>
+                <li><a href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>👤 个人中心</h1>
+            <p style="color: #666; margin: 10px 0 0 0;">管理您的个人资料和账户设置</p>
+        </div>
+
+        <div class="profile-section">
+            <h2>📋 个人资料</h2>
+            <div class="info-box">
+                <p><strong>用户名：</strong><span id="usernameDisplay"></span></p>
+                <p><strong>角色：</strong><span id="roleDisplay"></span></p>
+                <p><strong>注册时间：</strong><span id="createTimeDisplay"></span></p>
+            </div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>✏️ 用户名</label>
+                    <input type="text" id="username" class="form-control" required>
+                    <small style="color: #666; font-size: 13px; margin-top: 5px; display: block;">可以修改您的用户名</small>
+                </div>
+                <button type="submit" class="btn-submit">更新资料</button>
+            </form>
+        </div>
+
+        <div class="password-section">
+            <h2>🔒 修改密码</h2>
+            <div class="password-tips">
+                <strong>💡 密码安全提示：</strong>
+                <ul>
+                    <li>密码长度建议至少6位</li>
+                    <li>建议使用字母、数字组合</li>
+                    <li>定期更换密码以提高安全性</li>
+                </ul>
+            </div>
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label>🔑 旧密码</label>
+                    <input type="password" id="oldPassword" class="form-control" required placeholder="请输入当前密码">
+                </div>
+                <div class="form-group">
+                    <label>🔐 新密码</label>
+                    <input type="password" id="newPassword" class="form-control" required placeholder="请输入新密码">
+                </div>
+                <div class="form-group">
+                    <label>✅ 确认新密码</label>
+                    <input type="password" id="confirmNewPassword" class="form-control" required placeholder="请再次输入新密码">
+                </div>
+                <button type="submit" class="btn-submit">修改密码</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 加载common.js
+        function loadCommonJs(callback) {
+            const contextPath = getContextPath();
+            const scriptSrc = contextPath + '/js/common.js';
+            
+            if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = scriptSrc;
+            script.onload = function() { if (callback) callback(); };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() { if (callback) callback(); };
+                script2.onerror = function() { if (callback) callback(); };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        // 修复路径
+        function fixPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            document.querySelectorAll('.navbar-menu a[href]').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && href.startsWith('/') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith(contextPath)) {
+                    link.href = contextPath + href;
+                }
+            });
+        }
+
+        // 根据用户角色修复导航栏和链接（管理员应该显示管理员导航栏）
+        function fixNavLinksForAdmin() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(fixNavLinksForAdmin, 100);
+                return;
+            }
+            ajaxRequest('/api/user/info', 'GET', null, function(response) {
+                if (response && response.success && response.data) {
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    const isAdmin = response.data.role === 'admin';
+                    
+                    if (isAdmin) {
+                        // 如果是管理员，替换整个导航栏
+                        const navbarMenu = document.querySelector('.navbar-menu');
+                        const navbarBrand = document.querySelector('.navbar-brand');
+                        
+                        if (navbarBrand) {
+                            navbarBrand.textContent = '垃圾管理系统 - 管理员';
+                        }
+                        
+                        if (navbarMenu) {
+                            navbarMenu.innerHTML = `
+                                <li><a href="${contextPath}/admin/index.html" data-href="${contextPath}/admin/index.html">首页</a></li>
+                                <li><a href="${contextPath}/admin/waste.html" data-href="${contextPath}/admin/waste.html">垃圾管理</a></li>
+                                <li><a href="${contextPath}/admin/records.html" data-href="${contextPath}/admin/records.html">投放记录</a></li>
+                                <li><a href="${contextPath}/admin/feedback.html" data-href="${contextPath}/admin/feedback.html">反馈管理</a></li>
+                                <li><a href="${contextPath}/admin/users.html" data-href="${contextPath}/admin/users.html">用户管理</a></li>
+                                <li><a href="${contextPath}/admin/statistics.html" data-href="${contextPath}/admin/statistics.html">数据统计</a></li>
+                                <li><a href="${contextPath}/profile.html" data-href="${contextPath}/profile.html">个人中心</a></li>
+                                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+                            `;
+                        }
+                    } else {
+                        // 普通用户，保持原导航栏不变，但需要修复路径
+                        const navLinks = document.querySelectorAll('.navbar-menu a[href]');
+                        navLinks.forEach(link => {
+                            let href = link.getAttribute('href');
+                            if (href && href.startsWith('/') && !href.startsWith(contextPath) && !href.startsWith('http')) {
+                                link.href = contextPath + href;
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        // 加载用户信息
+        function loadUserInfo() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadUserInfo, 100);
+                return;
+            }
+            ajaxRequest('/api/user/info', 'GET', null, function(response) {
+                if (response.success) {
+                    const user = response.data;
+                    document.getElementById('username').value = user.username || '';
+                    document.getElementById('usernameDisplay').textContent = user.username || '未知';
+                    document.getElementById('roleDisplay').textContent = user.role === 'admin' ? '管理员' : '普通用户';
+                    document.getElementById('createTimeDisplay').textContent = typeof formatDate !== 'undefined' ? formatDate(user.create_time) : (user.create_time || '-');
+                }
+            });
+        }
+
+        // 更新资料
+        function setupProfileForm() {
+            const form = document.getElementById('profileForm');
+            if (!form) {
+                setTimeout(setupProfileForm, 100);
+                return;
+            }
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (typeof ajaxRequest === 'undefined') {
+                    setTimeout(() => form.dispatchEvent(new Event('submit')), 100);
+                    return;
+                }
+                const username = document.getElementById('username').value.trim();
+
+                ajaxRequest('/api/user/update', 'POST', {
+                    username: username
+                }, function(response) {
+                    if (response.success) {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert('更新成功！', 'success');
+                        } else {
+                            alert('更新成功！');
+                        }
+                        loadUserInfo();
+                    } else {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert(response.message || '更新失败', 'error');
+                        } else {
+                            alert(response.message || '更新失败');
+                        }
+                    }
+                });
+            });
+        }
+
+        // 修改密码
+        function setupPasswordForm() {
+            const form = document.getElementById('passwordForm');
+            if (!form) {
+                setTimeout(setupPasswordForm, 100);
+                return;
+            }
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (typeof ajaxRequest === 'undefined') {
+                    setTimeout(() => form.dispatchEvent(new Event('submit')), 100);
+                    return;
+                }
+                const oldPassword = document.getElementById('oldPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+                if (!oldPassword || !newPassword || !confirmNewPassword) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('请填写所有字段', 'error');
+                    } else {
+                        alert('请填写所有字段');
+                    }
+                    return;
+                }
+
+                if (newPassword !== confirmNewPassword) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('两次输入的新密码不一致', 'error');
+                    } else {
+                        alert('两次输入的新密码不一致');
+                    }
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('密码长度至少6位', 'error');
+                    } else {
+                        alert('密码长度至少6位');
+                    }
+                    return;
+                }
+
+                ajaxRequest('/api/user/resetPassword', 'POST', {
+                    oldPassword: oldPassword,
+                    newPassword: newPassword
+                }, function(response) {
+                    if (response.success) {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert('密码修改成功！', 'success');
+                        } else {
+                            alert('密码修改成功！');
+                        }
+                        form.reset();
+                    } else {
+                        if (typeof showAlert !== 'undefined') {
+                            showAlert(response.message || '密码修改失败', 'error');
+                        } else {
+                            alert(response.message || '密码修改失败');
+                        }
+                    }
+                });
+            });
+        }
+
+        // 初始化
+        function initPage() {
+            fixPaths();
+            fixNavLinksForAdmin(); // 如果是管理员，修复导航链接和导航栏
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+            loadUserInfo();
+            setupProfileForm();
+            setupPasswordForm();
+        }
+
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>

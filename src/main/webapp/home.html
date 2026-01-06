@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主页 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .welcome-section {
+            text-align: center;
+            padding: 40px 0;
+            color: white;
+        }
+        .welcome-section h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统</div>
+            <ul class="navbar-menu">
+                <li><a href="/home.html">首页</a></li>
+                <li><a href="/waste.html">垃圾信息</a></li>
+                <li><a href="/disposal.html">投放记录</a></li>
+                <li><a href="/feedback.html">我的建议</a></li>
+                <li><a href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>欢迎使用垃圾管理系统</h1>
+            <p>用户名：<span id="userInfo"></span></p>
+        </div>
+
+        <div class="features">
+            <div class="feature-card" data-href="/waste.html">
+                <div class="feature-icon">🗑️</div>
+                <h3>查看垃圾信息</h3>
+                <p>浏览垃圾分类信息和投放指导</p>
+            </div>
+            <div class="feature-card" data-href="/disposal.html">
+                <div class="feature-icon">📝</div>
+                <h3>投放垃圾</h3>
+                <p>记录您的垃圾投放并获取分类指导</p>
+            </div>
+            <div class="feature-card" data-href="/disposal.html">
+                <div class="feature-icon">📊</div>
+                <h3>投放记录</h3>
+                <p>查看您的垃圾投放历史记录</p>
+            </div>
+            <div class="feature-card" data-href="/feedback.html">
+                <div class="feature-icon">💬</div>
+                <h3>意见反馈</h3>
+                <p>向管理员发送建议和反馈</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 加载common.js并等待加载完成
+        function loadCommonJs(callback) {
+            const contextPath = getContextPath();
+            const scriptSrc = contextPath + '/js/common.js';
+            
+            // 检查是否已经加载
+            if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            // 检查是否已经有脚本标签
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                // 如果脚本已经在加载，等待它
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            // 创建新的脚本标签
+            const script = document.createElement('script');
+            script.src = scriptSrc;
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                // 尝试使用绝对路径
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+        
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && href.startsWith('/') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith(contextPath)) {
+                    link.href = contextPath + href;
+                }
+            });
+            
+            // 绑定功能卡片点击事件
+            const featureCards = document.querySelectorAll('.feature-card[data-href]');
+            featureCards.forEach(card => {
+                const href = card.getAttribute('data-href');
+                if (href) {
+                    card.style.cursor = 'pointer';
+                    card.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const fullPath = href.startsWith(contextPath) ? href : contextPath + href;
+                        window.location.href = fullPath;
+                    });
+                }
+            });
+        }
+        
+        // 加载用户信息
+        function loadUserInfo() {
+            if (typeof ajaxRequest !== 'undefined') {
+                ajaxRequest('/api/user/info', 'GET', null, function(response) {
+                    if (response && response.success && response.data) {
+                        const userInfoElement = document.getElementById('userInfo');
+                        if (userInfoElement) {
+                            userInfoElement.textContent = response.data.username || '未知用户';
+                        }
+                    }
+                });
+            } else {
+                // 如果ajaxRequest未定义，稍后重试
+                setTimeout(loadUserInfo, 100);
+            }
+        }
+        
+        // 页面初始化
+        function initPage() {
+            // 修复所有路径
+            fixAllPaths();
+            
+            // 加载用户信息
+            loadUserInfo();
+            
+            // 调用common.js的fixResourcePaths（如果已加载）
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+        
+        // 等待common.js加载完成后初始化
+        loadCommonJs(function() {
+            // DOM加载完成后初始化
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>
+

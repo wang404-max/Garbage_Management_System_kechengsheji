@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-card h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .captcha-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .captcha-group input {
+            flex: 1;
+        }
+        .captcha-img {
+            width: 120px;
+            height: 40px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            opacity: 0.9;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h2>垃圾管理系统</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>验证码</label>
+                    <div class="captcha-group">
+                        <input type="text" id="captcha" class="form-control" required>
+                        <img id="captchaImg" src="/captcha" alt="验证码" class="captcha-img" onclick="refreshCaptcha()">
+                    </div>
+                </div>
+                <button type="submit" class="btn-login">登录</button>
+            </form>
+            <div class="register-link">
+                <a href="/register.html" id="registerLink">还没有账号？立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 加载common.js并等待加载完成
+        function loadCommonJs(callback) {
+            const contextPath = getContextPath();
+            const scriptSrc = contextPath + '/js/common.js';
+            
+            // 检查是否已经加载
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            // 检查是否已经有脚本标签
+            let existingScript = document.querySelector('script[src="' + scriptSrc + '"]');
+            if (!existingScript) {
+                existingScript = document.querySelector('script[src="/js/common.js"]');
+            }
+            
+            if (existingScript && existingScript.onload) {
+                // 如果脚本已经在加载，等待它
+                const originalOnload = existingScript.onload;
+                existingScript.onload = function() {
+                    if (originalOnload) originalOnload();
+                    if (callback) callback();
+                };
+                // 轮询检查
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            // 创建新的脚本标签
+            const script = document.createElement('script');
+            script.src = scriptSrc;
+            script.onload = function() {
+                console.log('common.js加载完成');
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                console.error('common.js加载失败: ' + scriptSrc);
+                // 尝试使用绝对路径
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    console.error('common.js加载失败，使用备用方案');
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+        
+        // 等待common.js加载完成（兼容函数）
+        function waitForCommonJs(callback, maxWait) {
+            maxWait = maxWait || 3000;
+            const startTime = Date.now();
+            
+            function check() {
+                if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                    if (callback) callback();
+                    return;
+                }
+                
+                if (Date.now() - startTime < maxWait) {
+                    setTimeout(check, 50);
+                } else {
+                    console.error('common.js加载超时');
+                    if (callback) callback();
+                }
+            }
+            
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+            } else {
+                check();
+            }
+        }
+        
+        // 立即加载common.js
+        loadCommonJs(function() {
+            // 脚本加载完成后的处理
+        });
+        
+        // 页面初始化
+        function initPage() {
+            const contextPath = (typeof CONTEXT_PATH !== 'undefined') ? CONTEXT_PATH : getContextPath();
+            
+            // 修复验证码图片路径
+            const captchaImg = document.getElementById('captchaImg');
+            if (captchaImg) {
+                if (!captchaImg.src || captchaImg.src.endsWith('/captcha') || captchaImg.src === '') {
+                    captchaImg.src = contextPath + '/captcha?t=' + new Date().getTime();
+                }
+                captchaImg.onclick = function() {
+                    this.src = contextPath + '/captcha?t=' + new Date().getTime();
+                };
+            }
+            
+            // 修复注册链接
+            const registerLink = document.getElementById('registerLink');
+            if (registerLink) {
+                registerLink.href = contextPath + '/register.html';
+            }
+            
+            // 确保所有输入框可用
+            const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+            inputs.forEach(function(input) {
+                input.removeAttribute('disabled');
+                input.removeAttribute('readonly');
+            });
+            
+            // 绑定表单事件（等待AJAX加载完成）
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // 如果AJAX未加载，等待加载完成后再执行
+                    if (typeof ajaxRequest === 'undefined') {
+                        // 使用轮询等待
+                        let attempts = 0;
+                        const maxAttempts = 50;
+                        function waitAndSubmit() {
+                            attempts++;
+                            if (typeof ajaxRequest !== 'undefined') {
+                                submitLogin();
+                            } else if (attempts < maxAttempts) {
+                                setTimeout(waitAndSubmit, 100);
+                            } else {
+                                alert('AJAX功能加载超时，请刷新页面重试');
+                            }
+                        }
+                        waitAndSubmit();
+                    } else {
+                        submitLogin();
+                    }
+                });
+            }
+        }
+        
+        // 提交登录表单
+        function submitLogin() {
+            if (typeof ajaxRequest === 'undefined') {
+                alert('系统错误：AJAX功能无法加载，请刷新页面重试');
+                return;
+            }
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const captcha = document.getElementById('captcha').value;
+
+            ajaxRequest('/login', 'POST', {
+                username: username,
+                password: password,
+                captcha: captcha
+            }, function(response) {
+                if (response && response.success) {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert('登录成功！', 'success');
+                    } else {
+                        alert('登录成功！');
+                    }
+                    setTimeout(function() {
+                        const ctxPath = (typeof CONTEXT_PATH !== 'undefined') ? CONTEXT_PATH : getContextPath();
+                        if (response.data && response.data.role === 'admin') {
+                            window.location.href = ctxPath + '/admin/index.html';
+                        } else {
+                            window.location.href = ctxPath + '/home.html';
+                        }
+                    }, 1000);
+                } else {
+                    // 检查是否是被禁用
+                    if (response && response.disabled) {
+                        const ctxPath = (typeof CONTEXT_PATH !== 'undefined') ? CONTEXT_PATH : getContextPath();
+                        window.location.href = ctxPath + '/disabled.html';
+                        return;
+                    }
+                    
+                    const errorMsg = response ? (response.message || '登录失败') : '登录失败';
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(errorMsg, 'error');
+                    } else {
+                        alert(errorMsg);
+                    }
+                    if (typeof refreshCaptcha !== 'undefined') {
+                        refreshCaptcha();
+                    } else {
+                        const captchaImg = document.getElementById('captchaImg');
+                        if (captchaImg) {
+                            const ctxPath = (typeof CONTEXT_PATH !== 'undefined') ? CONTEXT_PATH : getContextPath();
+                            captchaImg.src = ctxPath + '/captcha?t=' + new Date().getTime();
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化页面
+        function startInit() {
+            // DOM加载完成后初始化
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    initPage();
+                });
+            } else {
+                initPage();
+            }
+        }
+        
+        // 等待common.js加载完成后初始化
+        waitForCommonJs(function() {
+            startInit();
+        });
+    </script>
+</body>
+</html>
+

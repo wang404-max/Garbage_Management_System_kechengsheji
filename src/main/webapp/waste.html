@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>垃圾信息 - 垃圾管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .search-box button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .category-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #667eea;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .category-card h3 {
+            color: #667eea;
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .category-card p {
+            color: #666;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .waste-table-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .waste-table-container h2 {
+            color: #667eea;
+            margin: 0 0 20px 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table tbody tr {
+            transition: background-color 0.2s;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9ff;
+        }
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .btn-view {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-view:hover {
+            background: #5568d3;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .modal-content {
+            max-width: 600px;
+            border-radius: 12px;
+        }
+        .detail-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        .detail-item strong {
+            color: #667eea;
+            display: inline-block;
+            min-width: 100px;
+        }
+        .detail-item span {
+            color: #333;
+        }
+        .waste-name-with-image {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .waste-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .waste-detail-image {
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统</div>
+            <ul class="navbar-menu">
+                <li><a href="/home.html">首页</a></li>
+                <li><a href="/waste.html">垃圾信息</a></li>
+                <li><a href="/disposal.html">投放记录</a></li>
+                <li><a href="/feedback.html">我的建议</a></li>
+                <li><a href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>🗑️ 垃圾信息查询</h1>
+            <p style="color: #666; margin: 10px 0 0 0;">浏览和搜索垃圾分类信息，获取正确的投放指导</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 输入垃圾名称搜索，例如：废纸、塑料瓶、电池等..." class="form-control">
+                <button onclick="searchWaste()">搜索</button>
+            </div>
+        </div>
+
+        <div class="waste-table-container">
+            <h2>📋 垃圾分类列表</h2>
+            <div id="categoryList" class="categories-grid"></div>
+        </div>
+
+        <div class="waste-table-container">
+            <h2>📦 垃圾详细信息</h2>
+            <div id="wasteList"></div>
+        </div>
+    </div>
+
+    <!-- 垃圾详情模态框 -->
+    <div id="wasteDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📋 垃圾详细信息</h3>
+                <span class="close" onclick="closeModal('wasteDetailModal')">&times;</span>
+            </div>
+            <div id="wasteDetailContent" style="padding: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 加载common.js
+        function loadCommonJs(callback) {
+            const contextPath = getContextPath();
+            const scriptSrc = contextPath + '/js/common.js';
+            
+            if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof CONTEXT_PATH !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = scriptSrc;
+            script.onload = function() { if (callback) callback(); };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() { if (callback) callback(); };
+                script2.onerror = function() { if (callback) callback(); };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        // 修复路径
+        function fixPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            document.querySelectorAll('.navbar-menu a[href]').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && href.startsWith('/') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith(contextPath)) {
+                    link.href = contextPath + href;
+                }
+            });
+        }
+
+        // 加载分类列表
+        function loadCategories() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadCategories, 100);
+                return;
+            }
+            ajaxRequest('/api/waste/categories', 'GET', null, function(response) {
+                if (response.success) {
+                    const categoryList = document.getElementById('categoryList');
+                    categoryList.innerHTML = '';
+                    response.data.forEach(category => {
+                        const categoryDiv = document.createElement('div');
+                        categoryDiv.className = 'category-card';
+                        categoryDiv.innerHTML = `
+                            <h3>🏷️ ${category.category_name}</h3>
+                            <p>${category.description || '暂无描述'}</p>
+                        `;
+                        categoryList.appendChild(categoryDiv);
+                    });
+                }
+            });
+        }
+
+        // 加载垃圾信息列表
+        function loadWasteInfo() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(loadWasteInfo, 100);
+                return;
+            }
+            ajaxRequest('/api/waste/info', 'GET', null, function(response) {
+                if (response.success) {
+                    const wasteList = document.getElementById('wasteList');
+                    wasteList.innerHTML = '';
+                    
+                    if (response.data.length === 0) {
+                        wasteList.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📦</div>
+                                <p>暂无垃圾信息</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>垃圾名称</th>
+                                <th>所属分类</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wasteTableBody"></tbody>
+                    `;
+                    
+                    const tbody = table.querySelector('#wasteTableBody');
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    response.data.forEach(waste => {
+                        const tr = document.createElement('tr');
+                        const imageUrl = waste.image_url ? (waste.image_url.startsWith('http') ? waste.image_url : contextPath + waste.image_url) : '';
+                        const imageHtml = imageUrl ? `<img src="${imageUrl}" alt="${waste.waste_name}" class="waste-image" onerror="this.style.display='none'">` : '';
+                        tr.innerHTML = `
+                            <td>
+                                <div class="waste-name-with-image">
+                                    <span>${waste.waste_name}</span>
+                                    ${imageHtml}
+                                </div>
+                            </td>
+                            <td>${waste.category ? waste.category.category_name : '-'}</td>
+                            <td>
+                                <button class="btn-view" onclick="showWasteDetail(${waste.waste_id})">查看详情</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    
+                    wasteList.appendChild(table);
+                }
+            });
+        }
+
+        // 搜索垃圾
+        function searchWaste() {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(() => searchWaste(), 100);
+                return;
+            }
+            const searchName = document.getElementById('searchInput').value.trim();
+            if (!searchName) {
+                if (typeof showAlert !== 'undefined') {
+                    showAlert('请输入垃圾名称', 'error');
+                } else {
+                    alert('请输入垃圾名称');
+                }
+                return;
+            }
+
+            ajaxRequest('/api/waste/search?name=' + encodeURIComponent(searchName), 'GET', null, function(response) {
+                if (response.success) {
+                    const wasteList = document.getElementById('wasteList');
+                    wasteList.innerHTML = '<h2 style="color: #667eea; margin-bottom: 20px;">🔍 搜索结果</h2>';
+                    
+                    if (response.data.length === 0) {
+                        wasteList.innerHTML += `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">🔍</div>
+                                <p>未找到相关垃圾信息</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    const table = document.createElement('table');
+                    table.className = 'table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>垃圾名称</th>
+                                <th>所属分类</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="searchTableBody"></tbody>
+                    `;
+                    
+                    const tbody = table.querySelector('#searchTableBody');
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    response.data.forEach(waste => {
+                        const tr = document.createElement('tr');
+                        const imageUrl = waste.image_url ? (waste.image_url.startsWith('http') ? waste.image_url : contextPath + waste.image_url) : '';
+                        const imageHtml = imageUrl ? `<img src="${imageUrl}" alt="${waste.waste_name}" class="waste-image" onerror="this.style.display='none'">` : '';
+                        tr.innerHTML = `
+                            <td>
+                                <div class="waste-name-with-image">
+                                    <span>${waste.waste_name}</span>
+                                    ${imageHtml}
+                                </div>
+                            </td>
+                            <td>${waste.category ? waste.category.category_name : '-'}</td>
+                            <td>
+                                <button class="btn-view" onclick="showWasteDetail(${waste.waste_id})">查看详情</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    
+                    wasteList.appendChild(table);
+                }
+            });
+        }
+
+        // 显示垃圾详情
+        function showWasteDetail(wasteId) {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(() => showWasteDetail(wasteId), 100);
+                return;
+            }
+            ajaxRequest('/api/waste/info/' + wasteId, 'GET', null, function(response) {
+                if (response.success) {
+                    const waste = response.data;
+                    const content = document.getElementById('wasteDetailContent');
+                    const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+                    const imageUrl = waste.image_url ? (waste.image_url.startsWith('http') ? waste.image_url : contextPath + waste.image_url) : '';
+                    const imageHtml = imageUrl ? `<img src="${imageUrl}" alt="${waste.waste_name}" class="waste-detail-image" onerror="this.style.display='none'">` : '';
+                    content.innerHTML = `
+                        <div class="detail-item">
+                            <strong>垃圾名称：</strong>
+                            <span>${waste.waste_name}</span>
+                            ${imageHtml}
+                        </div>
+                        <div class="detail-item">
+                            <strong>所属分类：</strong>
+                            <span>${waste.category ? waste.category.category_name : '-'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>分类描述：</strong>
+                            <span>${waste.category ? waste.category.description : '-'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>投放指导：</strong>
+                            <span>${waste.disposal_guide || '暂无指导信息'}</span>
+                        </div>
+                    `;
+                    if (typeof openModal !== 'undefined') {
+                        openModal('wasteDetailModal');
+                    } else {
+                        document.getElementById('wasteDetailModal').style.display = 'block';
+                    }
+                }
+            });
+        }
+
+        // 初始化
+        loadCommonJs(function() {
+            fixPaths();
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    loadCategories();
+                    loadWasteInfo();
+                });
+            } else {
+                loadCategories();
+                loadWasteInfo();
+            }
+        });
+
+        // 搜索框回车事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchWaste();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

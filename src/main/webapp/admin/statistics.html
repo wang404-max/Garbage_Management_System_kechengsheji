@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据统计 - 管理员</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .page-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 22px;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary.active {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+        .stats-info {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .stats-info p {
+            margin: 10px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">垃圾管理系统 - 管理员</div>
+            <ul class="navbar-menu">
+                <li><a href="/admin/index.html" data-href="/admin/index.html">首页</a></li>
+                <li><a href="/admin/waste.html" data-href="/admin/waste.html">垃圾管理</a></li>
+                <li><a href="/admin/records.html" data-href="/admin/records.html">投放记录</a></li>
+                <li><a href="/admin/feedback.html" data-href="/admin/feedback.html">反馈管理</a></li>
+                <li><a href="/admin/users.html" data-href="/admin/users.html">用户管理</a></li>
+                <li><a href="/admin/statistics.html" data-href="/admin/statistics.html">数据统计</a></li>
+                <li><a href="/profile.html" data-href="/profile.html">个人中心</a></li>
+                <li><a href="#" onclick="logout(); return false;">退出</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>📈 数据统计</h1>
+        </div>
+
+        <div class="section-card">
+            <h2>统计数据</h2>
+            <div class="filter-buttons">
+                <button class="btn btn-primary active" onclick="loadStatistics('date', this)">按日期统计</button>
+                <button class="btn btn-primary" onclick="loadStatistics('category', this)">按分类统计</button>
+                <button class="btn btn-primary" onclick="loadStatistics('accuracy', this)">准确率统计</button>
+                <button class="btn btn-primary" onclick="loadStatistics('status', this)">处理状态统计</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="statisticsChart"></canvas>
+            </div>
+            <div id="statsInfo" class="stats-info"></div>
+        </div>
+    </div>
+
+    <script>
+        // 获取上下文路径
+        function getContextPath() {
+            const path = window.location.pathname;
+            const pathArray = path.split('/');
+            if (pathArray.length > 1 && pathArray[1]) {
+                return '/' + pathArray[1];
+            }
+            return '';
+        }
+        
+        // 动态加载common.js
+        function loadCommonJs(callback) {
+            if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                if (callback) callback();
+                return;
+            }
+            
+            let existingScript = document.querySelector('script[src*="common.js"]');
+            if (existingScript) {
+                let attempts = 0;
+                function checkLoaded() {
+                    attempts++;
+                    if (typeof ajaxRequest !== 'undefined' && typeof showAlert !== 'undefined') {
+                        if (callback) callback();
+                    } else if (attempts < 60) {
+                        setTimeout(checkLoaded, 50);
+                    } else {
+                        if (callback) callback();
+                    }
+                }
+                setTimeout(checkLoaded, 50);
+                return;
+            }
+            
+            const contextPath = getContextPath();
+            const script = document.createElement('script');
+            script.src = contextPath + '/js/common.js';
+            script.onload = function() {
+                if (callback) callback();
+            };
+            script.onerror = function() {
+                const script2 = document.createElement('script');
+                script2.src = '/js/common.js';
+                script2.onload = function() {
+                    if (callback) callback();
+                };
+                script2.onerror = function() {
+                    if (callback) callback();
+                };
+                document.head.appendChild(script2);
+            };
+            document.head.appendChild(script);
+        }
+
+        let chart = null;
+
+        // 加载统计数据
+        function loadStatistics(type, buttonElement) {
+            if (typeof ajaxRequest === 'undefined') {
+                setTimeout(function() { loadStatistics(type, buttonElement); }, 100);
+                return;
+            }
+            
+            // 更新按钮状态
+            document.querySelectorAll('.filter-buttons .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (buttonElement) {
+                buttonElement.classList.add('active');
+            }
+            
+            let url = '';
+            switch(type) {
+                case 'date':
+                    url = '/api/statistics/byDate';
+                    break;
+                case 'category':
+                    url = '/api/statistics/byCategory';
+                    break;
+                case 'accuracy':
+                    url = '/api/statistics/accuracy';
+                    break;
+                case 'status':
+                    url = '/api/statistics/processStatus';
+                    break;
+            }
+
+            ajaxRequest(url, 'GET', null, function(response) {
+                if (response.success) {
+                    renderChart(type, response.data);
+                } else {
+                    if (typeof showAlert !== 'undefined') {
+                        showAlert(response.message || '加载统计数据失败', 'error');
+                    }
+                }
+            });
+        }
+
+        // 渲染图表
+        function renderChart(type, data) {
+            const ctx = document.getElementById('statisticsChart').getContext('2d');
+            
+            // 销毁旧图表
+            if (chart) {
+                chart.destroy();
+            }
+
+            const statsInfo = document.getElementById('statsInfo');
+            statsInfo.innerHTML = '';
+
+            let chartConfig = {};
+
+            switch(type) {
+                case 'date':
+                    const totalByDate = data.reduce((sum, item) => sum + item.count, 0);
+                    statsInfo.innerHTML = `<p><strong>统计信息：</strong>共统计 ${data.length} 个日期，总投放量 ${totalByDate} 条</p>`;
+                    chartConfig = {
+                        type: 'line',
+                        data: {
+                            labels: data.map(item => item.date),
+                            datasets: [{
+                                label: '投放数量',
+                                data: data.map(item => item.count),
+                                borderColor: 'rgb(102, 126, 234)',
+                                backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    };
+                    break;
+                case 'category':
+                    const totalByCategory = data.reduce((sum, item) => sum + item.count, 0);
+                    statsInfo.innerHTML = `<p><strong>统计信息：</strong>共统计 ${data.length} 个分类，总投放量 ${totalByCategory} 条</p>`;
+                    chartConfig = {
+                        type: 'pie',
+                        data: {
+                            labels: data.map(item => item.category_name || '未分类'),
+                            datasets: [{
+                                data: data.map(item => item.count),
+                                backgroundColor: [
+                                    'rgba(102, 126, 234, 0.8)',
+                                    'rgba(118, 75, 162, 0.8)',
+                                    'rgba(255, 99, 132, 0.8)',
+                                    'rgba(54, 162, 235, 0.8)',
+                                    'rgba(255, 206, 86, 0.8)',
+                                    'rgba(75, 192, 192, 0.8)',
+                                    'rgba(153, 102, 255, 0.8)',
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    };
+                    break;
+                case 'accuracy':
+                    const correctCount = data.find(item => item.is_correct === 1 || item.is_correct === true)?.count || 0;
+                    const wrongCount = data.find(item => item.is_correct === 0 || item.is_correct === false)?.count || 0;
+                    const total = correctCount + wrongCount;
+                    const accuracy = total > 0 ? ((correctCount / total) * 100).toFixed(2) : 0;
+                    statsInfo.innerHTML = `<p><strong>统计信息：</strong>正确分类 ${correctCount} 条，错误分类 ${wrongCount} 条，准确率 ${accuracy}%</p>`;
+                    
+                    // 确保标签和数据顺序正确：先正确，后错误
+                    const labels = [];
+                    const counts = [];
+                    const colors = [];
+                    
+                    // 先处理正确的情况
+                    const correctItem = data.find(item => item.is_correct === 1 || item.is_correct === true);
+                    if (correctItem) {
+                        labels.push('正确');
+                        counts.push(correctItem.count);
+                        colors.push('rgba(40, 167, 69, 0.8)'); // 绿色
+                    }
+                    
+                    // 再处理错误的情况
+                    const wrongItem = data.find(item => item.is_correct === 0 || item.is_correct === false);
+                    if (wrongItem) {
+                        labels.push('错误');
+                        counts.push(wrongItem.count);
+                        colors.push('rgba(220, 53, 69, 0.8)'); // 红色
+                    }
+                    
+                    chartConfig = {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: '数量',
+                                data: counts,
+                                backgroundColor: colors
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    };
+                    break;
+                case 'status':
+                    const totalByStatus = data.reduce((sum, item) => sum + item.count, 0);
+                    statsInfo.innerHTML = `<p><strong>统计信息：</strong>共统计 ${data.length} 种状态，总记录数 ${totalByStatus} 条</p>`;
+                    chartConfig = {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.map(item => item.process_status),
+                            datasets: [{
+                                data: data.map(item => item.count),
+                                backgroundColor: [
+                                    'rgba(255, 206, 86, 0.8)',
+                                    'rgba(23, 162, 184, 0.8)',
+                                    'rgba(40, 167, 69, 0.8)',
+                                    'rgba(108, 117, 125, 0.8)',
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false
+                        }
+                    };
+                    break;
+            }
+
+            chart = new Chart(ctx, chartConfig);
+        }
+
+        // 修复所有链接和路径
+        function fixAllPaths() {
+            const contextPath = typeof CONTEXT_PATH !== 'undefined' ? CONTEXT_PATH : getContextPath();
+            
+            // 修复导航链接
+            const navLinks = document.querySelectorAll('.navbar-menu a[data-href]');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('data-href');
+                if (href) {
+                    link.href = href.startsWith(contextPath) ? href : contextPath + href;
+                }
+            });
+            
+            if (typeof fixResourcePaths !== 'undefined') {
+                fixResourcePaths();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            fixAllPaths();
+            loadStatistics('date', document.querySelector('.filter-buttons .btn-primary'));
+        }
+
+        // 加载common.js并初始化页面
+        loadCommonJs(function() {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initPage);
+            } else {
+                initPage();
+            }
+        });
+    </script>
+</body>
+</html>
